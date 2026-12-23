@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<style>
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --elev: #F1F5F9;
+    --line: #E2E8F0;
+    --text: #0F172A;
+    --mute: #64748B;
+    --accent: #0A84FF;
+    --accent-hover: #0070E0;
+    --accent-ink: #FFFFFF;
+    --accent-soft: rgba(10,132,255,0.10);
+    --green: #22C55E;
+    --ok-bg: #DCFCE7;
+    --ok-text: #166534;
+    --err-bg: #FEF2F2;
+    --err-text: #991B1B;
+    --shadow: 0 1px 3px rgba(15,23,42,0.06);
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0B0F14;
+    --card: #131A22;
+    --elev: #1B2430;
+    --line: #263242;
+    --text: #F3F6FA;
+    --mute: #94A3B8;
+    --accent: #38BDF8;
+    --accent-hover: #0A84FF;
+    --accent-ink: #04131E;
+    --accent-soft: rgba(56,189,248,0.14);
+    --green: #22C55E;
+    --ok-bg: #052E16;
+    --ok-text: #86EFAC;
+    --err-bg: #450A0A;
+    --err-text: #FECACA;
+    --shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body, button, input, select, textarea {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Comic Sans', cursive, sans-serif;
+  }
+  body { font-size: 13px; margin: 0; background: var(--bg); color: var(--text); line-height: 1.45; }
+  .banner {
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .banner h1 { font-size: 16px; margin: 0; font-weight: 700; color: var(--text); }
+  .banner .sub { font-size: 11px; color: var(--mute); margin-top: 2px; }
+  .theme-btn {
+    width: 34px; height: 34px; flex: 0 0 34px; padding: 0; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--elev); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .wrap { padding: 14px 16px 24px; }
+  label {
+    display: block; font-weight: 700; margin: 14px 0 6px; font-size: 11px;
+    color: var(--mute); text-transform: uppercase; letter-spacing: .5px;
+  }
+  label:first-child { margin-top: 2px; }
+  select, input, textarea {
+    width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line);
+    border-radius: 12px; font-size: 13px; background: var(--card); color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  select:focus, input:focus, textarea:focus {
+    outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent);
+  }
+  textarea { height: 58px; resize: vertical; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; min-width: 0; }
+  .hint { font-size: 11px; color: var(--mute); margin-top: 6px; line-height: 1.45; }
+  .preview {
+    margin-top: 12px; padding: 10px 12px; background: var(--elev); border: 1px solid var(--line);
+    border-radius: 12px; font-size: 12px; min-height: 36px; line-height: 1.5; overflow-wrap: anywhere;
+  }
+  .last { font-size: 12px; color: var(--accent); font-weight: 700; margin-top: 6px; min-height: 16px; }
+  .btns { display: flex; gap: 10px; margin-top: 18px; }
+  button.primary, button.secondary {
+    flex: 1; min-width: 0; padding: 11px 10px; border-radius: 12px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border: 0; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; cursor: default; }
+  .done { margin-top: 18px; font-size: 12px; }
+  .done h3 { font-size: 11px; margin: 0 0 8px; color: var(--mute); text-transform: uppercase; letter-spacing: .5px; }
+  .done div {
+    padding: 9px 12px; margin-bottom: 8px; background: var(--card);
+    border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 10px;
+  }
+  .msg { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+  .msg.err { display: block; background: var(--err-bg); color: var(--err-text); }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div>
+      <h1>Quick Log Set</h1>
+      <div class="sub" id="sub">Loading plan...</div>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle Light or Dark mode" title="Toggle theme"></button>
+  </div>
+
+  <div class="wrap">
+    <label for="date">Date</label>
+    <input type="date" id="date">
+
+    <label for="exercise">Exercise</label>
+    <select id="exercise"><option>Loading...</option></select>
+    <div class="last" id="last"></div>
+
+    <div class="row">
+      <div>
+        <label for="weights">Weight (kg)</label>
+        <input id="weights" placeholder="20  or  20,25,30" autocomplete="off">
+      </div>
+      <div>
+        <label for="reps">Reps</label>
+        <input id="reps" placeholder="12,10,10  or  12x3" autocomplete="off">
+      </div>
+    </div>
+    <div class="hint">Pre-filled with smart defaults — edit anytime. One weight applies to every set; blank = bodyweight.</div>
+
+    <div class="preview" id="preview">Sets preview appears here.</div>
+
+    <div class="row">
+      <div>
+        <label for="rpe">RPE (optional)</label>
+        <input id="rpe" type="number" min="6" max="10" step="0.5" placeholder="6 – 10">
+      </div>
+      <div>
+        <label for="notes">Session Note</label>
+        <input id="notes" placeholder="Optional note">
+      </div>
+    </div>
+
+    <div class="btns">
+      <button type="button" class="primary" id="save">Save Sets</button>
+      <button type="button" class="secondary" id="clear">Clear</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+    <div class="done" id="done" style="display:none">
+      <h3>Logged This Session</h3>
+      <div id="doneList"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var SUN = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var MOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeBtn').innerHTML = t === 'dark' ? SUN : MOON;
+    try { localStorage.setItem('gb_theme', t); } catch (e) {}
+  }
+  var savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('gb_theme') || 'light'; } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  $('themeBtn').onclick = function () {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+
+  function parseSeries(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return [];
+    var out = [];
+    s.split(/[,;/|]+/).forEach(function (part) {
+      part = part.trim().replace(/kg$/i, '').trim();
+      if (!part) return;
+      var m = part.match(/^(\d+(?:\.\d+)?)\s*[x*\u00d7]\s*(\d+)$/i);
+      if (m) {
+        var n = Math.min(Number(m[2]), 100);
+        for (var i = 0; i < n; i++) out.push(Number(m[1]));
+      } else {
+        var v = Number(part);
+        if (isNaN(v)) throw new Error('Cannot read "' + part + '"');
+        out.push(v);
+      }
+    });
+    return out;
+  }
+
+  function updatePreview() {
+    var el = $('preview');
+    try {
+      var w = parseSeries($('weights').value);
+      var r = parseSeries($('reps').value);
+      if (!r.length) { el.textContent = 'Enter reps to preview sets.'; return; }
+      if (w.length > 1 && w.length !== r.length) {
+        el.textContent = w.length + ' weights vs ' + r.length + ' rep counts — enter one weight or match the count.';
+        return;
+      }
+      var parts = r.map(function (reps, i) {
+        var wt = w.length === 0 ? 'BW' : (w.length === 1 ? w[0] : w[i]) + ' kg';
+        return 'Set ' + (i + 1) + ': ' + wt + ' × ' + reps;
+      });
+      el.textContent = r.length + ' set' + (r.length === 1 ? '' : 's') + ' → ' + parts.join('  |  ');
+    } catch (e) {
+      el.textContent = e.message;
+    }
+  }
+
+  function showMsg(text, ok) {
+    var m = $('msg');
+    m.className = 'msg ' + (ok ? 'ok' : 'err');
+    m.textContent = text;
+  }
+
+  function prefillFromLastText(t) {
+    if (!t) {
+      if (!$('weights').value) $('weights').value = '10';
+      if (!$('reps').value) $('reps').value = '12,12,12';
+      updatePreview();
+      return;
+    }
+    var m = t.match(/(\d+(?:\.\d+)?)\s*(?:kg)?\s*[x×]\s*(\d+)/i);
+    if (m) {
+      $('weights').value = m[1];
+      $('reps').value = m[2] + ',' + m[2] + ',' + m[2];
+      updatePreview();
+    }
+  }
+
+  function loadLast() {
+    var ex = $('exercise').value;
+    if (!ex) { $('last').textContent = ''; return; }
+    $('last').textContent = 'Loading last session...';
+    google.script.run.withSuccessHandler(function (t) {
+      $('last').textContent = t ? ('Previous: ' + t) : 'First time — defaults pre-filled';
+      prefillFromLastText(t);
+    }).withFailureHandler(function () { $('last').textContent = ''; }).getLastEntry(ex);
+  }
+
+  function init(d) {
+    $('sub').textContent = d.dayName + (d.tabName ? ' · ' + d.tabName : ' · Rest Day');
+    $('date').value = d.iso;
+    var sel = $('exercise');
+    sel.innerHTML = '';
+    if (d.today && d.today.length) {
+      var g1 = document.createElement('optgroup');
+      g1.label = "Today's plan";
+      d.today.forEach(function (e) {
+        var o = document.createElement('option');
+        o.value = e.name;
+        o.textContent = e.name + (e.plannedSets ? ' (' + e.plannedSets + ' sets)' : '');
+        g1.appendChild(o);
+      });
+      sel.appendChild(g1);
+    }
+    var g2 = document.createElement('optgroup');
+    g2.label = 'All exercises';
+    (d.all || []).forEach(function (e) {
+      var o = document.createElement('option');
+      o.value = e.name;
+      o.textContent = e.name + (e.muscle ? ' · ' + e.muscle : '');
+      g2.appendChild(o);
+    });
+    sel.appendChild(g2);
+    loadLast();
+  }
+
+  $('exercise').onchange = loadLast;
+  $('weights').oninput = updatePreview;
+  $('reps').oninput = updatePreview;
+  $('clear').onclick = function () {
+    $('weights').value = ''; $('reps').value = ''; $('rpe').value = ''; $('notes').value = '';
+    $('msg').className = 'msg';
+    updatePreview();
+    $('weights').focus();
+  };
+
+  $('save').onclick = function () {
+    $('save').disabled = true;
+    showMsg('Saving...', true);
+    google.script.run.withSuccessHandler(function (res) {
+      $('save').disabled = false;
+      showMsg('Saved ' + res.count + ' set' + (res.count === 1 ? '' : 's') + ': ' + res.summary, true);
+      $('done').style.display = 'block';
+      var item = document.createElement('div');
+      item.textContent = res.summary;
+      $('doneList').insertBefore(item, $('doneList').firstChild);
+      updatePreview();
+      loadLast();
+    }).withFailureHandler(function (err) {
+      $('save').disabled = false;
+      showMsg((err && err.message) ? err.message : String(err), false);
+    }).submitQuickEntry({
+      iso: $('date').value,
+      exercise: $('exercise').value,
+      weights: $('weights').value,
+      reps: $('reps').value,
+      rpe: $('rpe').value,
+      notes: $('notes').value
+    });
+  };
+
+  google.script.run.withSuccessHandler(init)
+    .withFailureHandler(function (err) { showMsg('Could not load exercises: ' + err, false); })
+    .getQuickEntryData();
+})();
+</script>
+</body>
+</html>
