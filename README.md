@@ -6,8 +6,16 @@ A **local-first, zero-cost, open-source Gym Workout Tracker** powered by **Googl
 
 ---
 
+## Live Google Sheets
+
+- **Blank Zero-Data Template (Preview):** [Gym Workout Tracker — Google Sheets](https://docs.google.com/spreadsheets/d/18_oAk_XF00nvCQQC5Vmyp3tZCdFn1FRuotKjIRAE9Ug/edit?gid=799182431#gid=799182431) ([Make a Copy](https://docs.google.com/spreadsheets/d/18_oAk_XF00nvCQQC5Vmyp3tZCdFn1FRuotKjIRAE9Ug/copy))
+- **Live Example Sheet (Populated):** [Two_Groups_Per_Day_Double_Frequency.xlsx — Google Sheets](https://docs.google.com/spreadsheets/d/1dz7TqBcpr3tLsGIJF2-4bLlBId4XAm-gV7uKge660BM/edit?gid=2002#gid=2002)
+
+---
+
 ## Table of Contents
 
+- [Live Google Sheets](#live-google-sheets)
 - [Screenshots](#screenshots)
 - [Key Features](#key-features)
 - [Quick Start](#quick-start)
