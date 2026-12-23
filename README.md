@@ -36,9 +36,9 @@ Drop your screenshots into a `screenshots/` folder at the repo root using clean,
 | :---: | :---: | :---: |
 | ![Log Workout Light](screenshots/log-light.png) | ![Log Workout Dark](screenshots/log-dark.png) | ![Stats Radar](screenshots/stats-radar.png) |
 
-| Routines & Active Bar | Apps Script Setup |
-| :---: | :---: |
-| ![Routines View](screenshots/routines.png) | ![Apps Script Files](screenshots/apps-script-setup.png) |
+| Routines & Active Bar | Apps Script Setup | iOS Shortcut Setup |
+| :---: | :---: | :---: |
+| ![Routines View](screenshots/routines.png) | ![Apps Script Files](screenshots/apps-script-setup.png) | ![iOS Shortcut Setup](screenshots/ios-shortcut-setup.png) |
 
 ---
 
