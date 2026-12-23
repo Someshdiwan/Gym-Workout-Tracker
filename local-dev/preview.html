@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Gym Workout Tracker</title>
+<style>
+  :root, [data-theme="light"] {
+    color-scheme: light;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --elev: #F1F5F9;
+    --elev-2: #E8EEF5;
+    --line: #E2E8F0;
+    --line-soft: #EEF2F6;
+    --text: #0F172A;
+    --mute: #64748B;
+    --mute-2: #94A3B8;
+    --accent: #0A84FF;
+    --accent-hover: #0070E0;
+    --accent-ink: #FFFFFF;
+    --accent-soft: rgba(10,132,255,0.11);
+    --green: #22C55E;
+    --green-ink: #FFFFFF;
+    --green-row: #DCFCE7;
+    --green-border: #86EFAC;
+    --danger: #EF4444;
+    --danger-soft: rgba(239,68,68,0.10);
+    --nav-bg: rgba(255,255,255,0.92);
+    --shadow: 0 2px 10px rgba(15,23,42,0.06);
+    --shadow-lg: 0 10px 30px rgba(15,23,42,0.12);
+    --radar-grid: #E2E8F0;
+    --radar-prev: rgba(148,163,184,0.22);
+    --radar-prev-stroke: #94A3B8;
+    --radar-cur: rgba(10,132,255,0.22);
+    --radar-cur-stroke: #0A84FF;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0B0F14;
+    --card: #131A22;
+    --elev: #1B2430;
+    --elev-2: #233040;
+    --line: #263242;
+    --line-soft: #1C2633;
+    --text: #F3F6FA;
+    --mute: #94A3B8;
+    --mute-2: #64748B;
+    --accent: #38BDF8;
+    --accent-hover: #0A84FF;
+    --accent-ink: #04131E;
+    --accent-soft: rgba(56,189,248,0.15);
+    --green: #22C55E;
+    --green-ink: #041B0D;
+    --green-row: #052E16;
+    --green-border: #166534;
+    --danger: #F87171;
+    --danger-soft: rgba(248,113,113,0.14);
+    --nav-bg: rgba(19,26,34,0.94);
+    --shadow: 0 2px 12px rgba(0,0,0,0.35);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.55);
+    --radar-grid: #263242;
+    --radar-prev: rgba(148,163,184,0.20);
+    --radar-prev-stroke: #94A3B8;
+    --radar-cur: rgba(56,189,248,0.24);
+    --radar-cur-stroke: #38BDF8;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body, button, input, select, textarea {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', 'Comic Sans', cursive, sans-serif;
+  }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    min-height: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%;
+  }
+  body { padding-bottom: 110px; }
+  button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font: inherit; }
+  input, select { font: inherit; color: var(--text); }
+
+  .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Top Headers */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--card); border-bottom: 1px solid var(--line-soft);
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .topbar h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+  .icon-circle {
+    width: 38px; height: 38px; border-radius: 999px;
+    background: var(--elev); border: 1px solid var(--line);
+    color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 38px; transition: background .15s, border-color .15s;
+  }
+  .icon-circle:active { transform: scale(0.95); }
+  .icon-circle.danger { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--elev); color: var(--mute); border: 1px solid var(--line);
+  }
+  .sync-pill .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--green); }
+  .sync-pill.pending { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .sync-pill.pending .dot { background: var(--accent); }
+
+  .page-pad { padding: 14px 16px 24px; }
+
+  /* Buttons */
+  .btn-soft-full {
+    width: 100%; height: 46px; border-radius: 13px;
+    background: var(--elev); color: var(--text);
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--line); transition: background .15s;
+  }
+  .btn-soft-full:active { background: var(--elev-2); }
+
+  .btn-primary-full {
+    width: 100%; height: 44px; border-radius: 12px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn-primary-full:active { transform: scale(0.985); opacity: 0.92; }
+
+  .btn-finish {
+    height: 36px; padding: 0 18px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-finish:active { opacity: 0.9; }
+
+  /* Section label */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 20px 0 10px;
+  }
+  .section-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+  .section-head span { font-size: 12px; color: var(--mute); font-weight: 700; }
+
+  /* Routines Folder List (Screenshots 3 & 6) */
+  .folder { margin-bottom: 10px; }
+  .folder-head {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 4px; color: var(--mute); font-size: 14px; font-weight: 700;
+  }
+  .folder-left { display: flex; align-items: center; gap: 8px; }
+  .folder-chev { transition: transform .18s; display: inline-flex; }
+  .folder.open .folder-chev { transform: rotate(90deg); }
+  .folder-today-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  }
+  .folder-body { display: none; padding-top: 4px; }
+  .folder.open .folder-body { display: block; }
+
+  .routine-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 15px 15px 14px; box-shadow: var(--shadow);
+  }
+  .routine-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .routine-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .routine-preview {
+    margin: 6px 0 14px; font-size: 13px; color: var(--mute); line-height: 1.45;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Active Log Workout View (Screenshots 1 & 2) */
+  .log-view {
+    display: none; position: relative; min-height: 100vh; background: var(--card);
+    padding-bottom: 130px;
+  }
+  .log-view.active { display: block; }
+  .log-header {
+    position: sticky; top: 0; z-index: 35;
+    background: var(--card); border-bottom: 1px solid var(--line-soft);
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .log-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .log-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-header-right { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+
+  .metrics-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    padding: 12px 16px 14px; border-bottom: 1px solid var(--line-soft);
+    background: var(--card);
+  }
+  .metric-col { display: flex; flex-direction: column; gap: 3px; }
+  .metric-lbl { font-size: 11px; color: var(--mute); font-weight: 700; }
+  .metric-val { font-size: 16px; font-weight: 700; color: var(--text); }
+  .metric-val.blue { color: var(--accent); }
+
+  /* Exercise Block */
+  .ex-block {
+    padding: 16px 14px 18px;
+    border-bottom: 8px solid var(--bg);
+    background: var(--card);
+  }
+  .ex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .ex-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ex-avatar {
+    width: 38px; height: 38px; border-radius: 999px; flex: 0 0 38px;
+    background: var(--elev); border: 1px solid var(--line);
+    color: var(--accent); display: flex; align-items: center; justify-content: center;
+  }
+  .ex-title-wrap { min-width: 0; }
+  .ex-name {
+    font-size: 16px; font-weight: 700; color: var(--accent); line-height: 1.25;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .ex-sub { font-size: 11px; color: var(--mute); margin-top: 1px; }
+
+  .ex-pills { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .ex-pill {
+    height: 32px; padding: 0 11px; border-radius: 10px;
+    background: var(--elev); color: var(--text);
+    font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ex-pill.active-rest { background: var(--accent-soft); color: var(--accent); }
+
+  .ex-note-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px; color: var(--mute);
+  }
+  .ex-note-input {
+    width: 100%; border: 0; background: transparent; padding: 4px 0;
+    font-size: 13px; color: var(--text); outline: none;
+  }
+  .ex-note-input::placeholder { color: var(--mute-2); }
+
+  /* Set Table: SET | PREVIOUS | KG | REPS | RPE | CHECK */
+  .set-grid-head, .set-row {
+    display: grid;
+    grid-template-columns: 34px minmax(72px, 1fr) 64px 56px 40px 38px;
+    gap: 6px;
+    align-items: center;
+  }
+  .set-grid-head {
+    padding: 0 4px 6px;
+    font-size: 10px; font-weight: 700; color: var(--mute);
+    letter-spacing: 0.5px; text-transform: uppercase; text-align: center;
+  }
+  .set-grid-head .col-prev { text-align: left; padding-left: 2px; }
+
+  .set-row {
+    min-height: 44px; padding: 4px; margin-bottom: 5px;
+    border-radius: 11px; transition: background .16s ease;
+  }
+  .set-row.done {
+    background: var(--green-row);
+  }
+  .set-badge {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--elev); color: var(--text);
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto;
+  }
+  .set-row.done .set-badge { background: rgba(34,197,94,0.16); color: var(--text); }
+
+  .set-prev {
+    font-size: 12px; color: var(--mute); font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px;
+  }
+
+  .set-inp {
+    width: 100%; height: 34px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--card);
+    text-align: center; font-size: 14px; font-weight: 700; color: var(--text);
+    padding: 0 4px; outline: none;
+  }
+  .set-inp:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .set-row.done .set-inp { background: transparent; border-color: transparent; }
+
+  .rpe-btn {
+    width: 38px; height: 34px; border-radius: 9px;
+    background: var(--elev); border: 1.5px solid transparent;
+    color: var(--mute); font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto;
+  }
+  .rpe-btn.has-val { color: var(--accent); background: var(--accent-soft); }
+  .rpe-btn.selected-rpe { border-color: var(--accent); color: var(--accent); }
+  .set-row.done .rpe-btn { background: rgba(255,255,255,0.45); }
+  [data-theme="dark"] .set-row.done .rpe-btn { background: rgba(255,255,255,0.08); }
+
+  .chk-btn {
+    width: 36px; height: 34px; border-radius: 9px;
+    background: var(--elev); color: var(--mute-2);
+    display: flex; align-items: center; justify-content: center; margin: 0 auto;
+    transition: background .15s, color .15s, transform .1s;
+  }
+  .chk-btn:active { transform: scale(0.92); }
+  .set-row.done .chk-btn { background: var(--green); color: var(--green-ink); }
+  .chk-btn.saving { opacity: 0.6; }
+
+  .add-set-btn {
+    width: 100%; height: 38px; margin-top: 8px; border-radius: 10px;
+    background: var(--elev); color: var(--text);
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .add-set-btn:active { background: var(--elev-2); }
+
+  .workout-footer-actions { padding: 16px 14px 28px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+
+  /* Floating Rest Timer Pill (inside Log Workout) */
+  .rest-toast {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 45;
+    width: calc(100% - 28px); max-width: 452px;
+    background: var(--card); border: 1.5px solid var(--accent); border-radius: 16px;
+    padding: 10px 14px; box-shadow: var(--shadow-lg);
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .rest-toast.show { display: flex; }
+  .rest-toast-left { display: flex; align-items: center; gap: 10px; }
+  .rest-countdown { font-size: 19px; font-weight: 700; color: var(--accent); min-width: 56px; }
+  .rest-toast-btns { display: flex; align-items: center; gap: 6px; }
+  .mini-pill {
+    height: 30px; padding: 0 10px; border-radius: 8px;
+    background: var(--elev); color: var(--text); font-size: 12px; font-weight: 700;
+  }
+  .mini-pill.primary { background: var(--accent); color: var(--accent-ink); }
+
+  /* Floating Minimized Workout Bar (Screenshot 3) */
+  .active-mini-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 82px; z-index: 38;
+    width: calc(100% - 28px); max-width: 452px;
+    background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 10px 12px; box-shadow: var(--shadow-lg);
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .active-mini-bar.show { display: flex; }
+  .mini-bar-center { flex: 1; min-width: 0; cursor: pointer; }
+  .mini-bar-top { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+  .live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--green); flex: 0 0 8px; }
+  .mini-bar-sub { font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+  /* Floating Pill Bottom Nav (Screenshots 3, 4, 5, 6) */
+  .bottom-nav-wrap {
+    position: fixed; left: 0; right: 0; bottom: 14px; z-index: 40;
+    display: flex; justify-content: center; pointer-events: none;
+    padding: 0 16px;
+  }
+  .bottom-nav {
+    pointer-events: auto;
+    background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px; box-shadow: var(--shadow-lg);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    width: 280px;
+  }
+  .nav-btn {
+    height: 48px; border-radius: 999px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: var(--mute); font-size: 11px; font-weight: 700;
+    transition: background .15s, color .15s;
+  }
+  .nav-btn.active { background: var(--elev); color: var(--accent); }
+
+  /* Stats Tab (Screenshots 4 & 5) */
+  .week-strip {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px 8px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .wk-day { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wk-lbl { font-size: 11px; color: var(--mute); font-weight: 700; }
+  .wk-num {
+    width: 30px; height: 30px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--text);
+  }
+  .wk-day.today .wk-num { border: 1.5px solid var(--accent); color: var(--accent); }
+  .wk-day.trained .wk-num { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .wk-dot { width: 5px; height: 5px; border-radius: 999px; background: transparent; }
+  .wk-day.trained .wk-dot { background: var(--accent); }
+
+  .range-select-wrap { position: relative; margin-bottom: 14px; }
+  .range-select {
+    width: 100%; height: 42px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--elev);
+    text-align: center; text-align-last: center;
+    font-size: 14px; font-weight: 700; color: var(--text);
+    appearance: none; -webkit-appearance: none; padding: 0 36px; cursor: pointer;
+  }
+  .range-chev {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    pointer-events: none; color: var(--mute);
+  }
+
+  .stats-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .stats-card-title { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+  .radar-wrap { display: flex; flex-direction: column; align-items: center; }
+  .radar-legend {
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--mute);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 999px; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .kpi-lbl { font-size: 13px; color: var(--mute); font-weight: 700; margin-bottom: 6px; }
+  .kpi-val { font-size: 21px; font-weight: 700; color: var(--text); line-height: 1.15; }
+  .kpi-prev { font-size: 12px; color: var(--mute); margin-top: 6px; font-weight: 700; }
+
+  /* Monthly Calendar Report (Screenshot 5) */
+  .cal-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .cal-month { font-size: 16px; font-weight: 700; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+  .cal-dow { font-size: 11px; color: var(--mute); font-weight: 700; padding-bottom: 4px; }
+  .cal-cell {
+    width: 36px; height: 36px; margin: 0 auto; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--text);
+  }
+  .cal-cell.empty { visibility: hidden; }
+  .cal-cell.trained { background: var(--accent); color: var(--accent-ink); }
+  .cal-cell.today:not(.trained) { border: 1.5px solid var(--accent); color: var(--accent); }
+
+  /* Plan Tab */
+  .day-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+  .day-chip {
+    flex: 0 0 auto; height: 34px; padding: 0 14px; border-radius: 999px;
+    background: var(--elev); color: var(--mute); font-size: 13px; font-weight: 700;
+    border: 1px solid var(--line);
+  }
+  .day-chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .plan-item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .plan-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .plan-ex-name { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .plan-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+    background: var(--elev); color: var(--text); white-space: nowrap;
+  }
+  .plan-cue { font-size: 12px; color: var(--mute); margin-top: 6px; line-height: 1.45; }
+  .plan-links { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .plan-link { font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; }
+
+  /* Bottom Sheets / Modals (Select RPE Screenshot 2, Rest Picker, Add Exercise, Finish Summary) */
+  .backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(15,23,42,0.42); backdrop-filter: blur(2px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 480px;
+    background: var(--card); border-radius: 24px 24px 0 0;
+    padding: 18px 18px 26px; box-shadow: var(--shadow-lg);
+    max-height: 84vh; overflow-y: auto;
+  }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .rpe-big { font-size: 46px; font-weight: 700; text-align: center; color: var(--mute); line-height: 1.1; margin: 4px 0 8px; }
+  .rpe-big.picked { color: var(--text); }
+  .rpe-title { font-size: 18px; font-weight: 700; text-align: center; margin: 0; }
+  .rpe-sub { font-size: 13px; color: var(--mute); text-align: center; margin: 4px 0 18px; }
+  .rpe-help-box {
+    display: none; background: var(--elev); border-radius: 12px; padding: 10px 12px;
+    font-size: 12px; color: var(--mute); margin-bottom: 14px; line-height: 1.5;
+  }
+  .rpe-help-box.show { display: block; }
+  .rpe-bar {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px;
+    background: var(--elev); padding: 5px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .rpe-opt {
+    height: 36px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--mute);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rpe-opt.active { background: var(--accent); color: var(--accent-ink); }
+  .rpe-confirm {
+    width: 100%; height: 48px; border-radius: 14px;
+    background: var(--green); color: var(--green-ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .picker-input {
+    width: 100%; height: 42px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--elev);
+    padding: 0 12px; font-size: 14px; margin-bottom: 12px; outline: none;
+  }
+  .picker-input:focus { border-color: var(--accent); background: var(--card); }
+  .picker-list { max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .picker-item {
+    width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px;
+    background: var(--elev); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .picker-item b { font-size: 14px; color: var(--text); }
+  .picker-item span { font-size: 12px; color: var(--mute); }
+
+  .rest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .rest-opt {
+    height: 44px; border-radius: 12px; background: var(--elev);
+    font-size: 14px; font-weight: 700; color: var(--text); border: 1.5px solid transparent;
+  }
+  .rest-opt.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 18px; }
+  .sum-box { background: var(--elev); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .sum-box .k { font-size: 11px; color: var(--mute); font-weight: 700; }
+  .sum-box .v { font-size: 17px; font-weight: 700; color: var(--text); margin-top: 4px; }
+
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 80;
+    background: var(--text); color: var(--card);
+    padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    box-shadow: var(--shadow-lg); display: none; white-space: nowrap;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="toast" id="toast"></div>
+
+  <!-- ================= WORKOUT / ROUTINES TAB ================= -->
+  <section class="view active" id="vWorkout">
+    <header class="topbar">
+      <h1>Workout</h1>
+      <div class="topbar-actions">
+        <button type="button" class="sync-pill" id="syncPill" title="Sync status">
+          <span class="dot"></span><span id="syncLabel">Synced</span>
+        </button>
+        <button type="button" class="icon-circle theme-toggle" aria-label="Toggle theme"></button>
+      </div>
+    </header>
+    <div class="page-pad">
+      <button type="button" class="btn-soft-full" id="startEmptyBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Start Empty Workout
+      </button>
+
+      <div class="section-head">
+        <h2>Routines</h2>
+        <span id="routinesCount">6 days</span>
+      </div>
+      <div id="routinesList"></div>
+    </div>
+  </section>
+
+  <!-- ================= STATS TAB ================= -->
+  <section class="view" id="vStats">
+    <header class="topbar">
+      <h1>Stats</h1>
+      <div class="topbar-actions">
+        <button type="button" class="icon-circle theme-toggle" aria-label="Toggle theme"></button>
+      </div>
+    </header>
+    <div class="page-pad">
+      <div class="week-strip" id="weekStrip"></div>
+
+      <div class="range-select-wrap">
+        <select class="range-select" id="statsRange" aria-label="Stats timeframe">
+          <option value="d30" selected>Last 30 days</option>
+          <option value="d7">Last 7 days</option>
+          <option value="all">All time</option>
+        </select>
+        <svg class="range-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+
+      <div class="stats-card">
+        <h3 class="stats-card-title">Muscle Distribution</h3>
+        <div class="radar-wrap">
+          <div id="radarBox"></div>
+          <div class="radar-legend">
+            <span class="leg-item"><span class="leg-dot" style="background:var(--accent)"></span>Current</span>
+            <span class="leg-item"><span class="leg-dot" style="background:var(--mute-2)"></span>Previous</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="stats-card">
+        <div class="cal-head">
+          <button type="button" class="icon-circle" id="calPrev" aria-label="Previous month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="cal-month" id="calMonthTitle">December 2026</div>
+          <button type="button" class="icon-circle" id="calNext" aria-label="Next month">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PLAN TAB ================= -->
+  <section class="view" id="vPlan">
+    <header class="topbar">
+      <h1>Plan</h1>
+      <div class="topbar-actions">
+        <button type="button" class="icon-circle theme-toggle" aria-label="Toggle theme"></button>
+      </div>
+    </header>
+    <div class="page-pad">
+      <div class="day-chips" id="planChips"></div>
+      <div id="planList"></div>
+    </div>
+  </section>
+
+  <!-- ================= ACTIVE LOG WORKOUT VIEW ================= -->
+  <section class="log-view" id="vLog">
+    <header class="log-header">
+      <div class="log-header-left">
+        <button type="button" class="icon-circle" id="minWorkoutBtn" aria-label="Minimize workout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="log-title" id="logHeaderTitle">Log Workout</div>
+      </div>
+      <div class="log-header-right">
+        <button type="button" class="icon-circle" id="topRestBtn" aria-label="Rest timer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+        </button>
+        <button type="button" class="btn-finish" id="finishBtn">Finish</button>
+      </div>
+    </header>
+
+    <div class="metrics-strip">
+      <div class="metric-col">
+        <span class="metric-lbl">Duration</span>
+        <span class="metric-val blue" id="mDuration">0m 0s</span>
+      </div>
+      <div class="metric-col">
+        <span class="metric-lbl">Volume</span>
+        <span class="metric-val" id="mVolume">0 kg</span>
+      </div>
+      <div class="metric-col">
+        <span class="metric-lbl">Sets</span>
+        <span class="metric-val" id="mSets">0</span>
+      </div>
+    </div>
+
+    <div id="logExercises"></div>
+
+    <div class="workout-footer-actions">
+      <button type="button" class="btn-soft-full" id="addExerciseBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add Exercise
+      </button>
+    </div>
+  </section>
+
+  <!-- Floating Rest Timer Toast -->
+  <div class="rest-toast" id="restToast">
+    <div class="rest-toast-left">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>
+      <div>
+        <div style="font-size:11px;color:var(--mute);font-weight:700">Rest Timer</div>
+        <div class="rest-countdown" id="restCountdown">1:30</div>
+      </div>
+    </div>
+    <div class="rest-toast-btns">
+      <button type="button" class="mini-pill" id="restMinus">-15s</button>
+      <button type="button" class="mini-pill" id="restPlus">+15s</button>
+      <button type="button" class="mini-pill primary" id="restSkip">Skip</button>
+    </div>
+  </div>
+
+  <!-- Floating Minimized Active Workout Bar -->
+  <div class="active-mini-bar" id="activeMiniBar">
+    <button type="button" class="icon-circle" id="expandWorkoutBtn" aria-label="Resume workout">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
+    <div class="mini-bar-center" id="miniBarCenter">
+      <div class="mini-bar-top">
+        <span class="live-dot"></span>
+        <span>Workout</span>
+        <span id="miniDuration" style="color:var(--mute);font-weight:700">0m 0s</span>
+      </div>
+      <div class="mini-bar-sub" id="miniExName">Incline Dumbbell Press</div>
+    </div>
+    <button type="button" class="icon-circle danger" id="discardWorkoutBtn" aria-label="Discard workout">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+    </button>
+  </div>
+
+  <!-- Floating Pill Bottom Navigation -->
+  <div class="bottom-nav-wrap" id="bottomNavWrap">
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" id="nWorkout" data-tab="workout">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+        <span>Workout</span>
+      </button>
+      <button type="button" class="nav-btn" id="nStats" data-tab="stats">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+        <span>Stats</span>
+      </button>
+      <button type="button" class="nav-btn" id="nPlan" data-tab="plan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <span>Plan</span>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<!-- ================= SELECT RPE BOTTOM SHEET ================= -->
+<div class="backdrop" id="rpeBackdrop">
+  <div class="sheet" role="dialog" aria-label="Select RPE">
+    <div class="sheet-top">
+      <button type="button" class="icon-circle" id="rpeHelpBtn" aria-label="RPE Guide">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><circle cx="12" cy="17.5" r=".6" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="icon-circle" id="rpeClearBtn" aria-label="Clear RPE">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="rpe-help-box" id="rpeHelpBox">
+      <b>RPE (Rate of Perceived Exertion):</b><br>
+      6–7: Light / 3–4 reps left · 8: Hard / 2 reps left · 9: Very hard / 1 rep left · 10: Max effort.
+    </div>
+    <div class="rpe-big" id="rpeBigVal">0</div>
+    <h3 class="rpe-title">Select RPE</h3>
+    <div class="rpe-sub">Slide or tap to rate your effort</div>
+    <div class="rpe-bar" id="rpeBar"></div>
+    <button type="button" class="rpe-confirm" id="rpeConfirmBtn" aria-label="Confirm RPE">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ================= REST PICKER SHEET ================= -->
+<div class="backdrop" id="restBackdrop">
+  <div class="sheet" role="dialog" aria-label="Rest Timer">
+    <div class="sheet-top">
+      <h3 style="margin:0;font-size:17px">Rest Timer</h3>
+      <button type="button" class="icon-circle" id="restCloseBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="rest-grid" id="restOptions"></div>
+  </div>
+</div>
+
+<!-- ================= ADD EXERCISE SHEET ================= -->
+<div class="backdrop" id="addExBackdrop">
+  <div class="sheet" role="dialog" aria-label="Add Exercise">
+    <div class="sheet-top">
+      <h3 style="margin:0;font-size:17px">Add Exercise</h3>
+      <button type="button" class="icon-circle" id="addExCloseBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <input class="picker-input" id="exSearchInput" placeholder="Search or type a custom exercise..." autocomplete="off">
+    <div class="picker-list" id="exPickerList"></div>
+  </div>
+</div>
+
+<!-- ================= FINISH WORKOUT SUMMARY SHEET ================= -->
+<div class="backdrop" id="finishBackdrop">
+  <div class="sheet" role="dialog" aria-label="Finish Workout">
+    <div class="sheet-top">
+      <h3 style="margin:0;font-size:18px">Workout Summary</h3>
+      <button type="button" class="icon-circle" id="finishCloseBtn" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="font-size:13px;color:var(--mute)" id="finishSub">All checked sets are saved to Workout Log.</div>
+    <div class="summary-grid" id="finishGrid"></div>
+    <div style="display:flex;gap:10px">
+      <button type="button" class="btn-soft-full" id="keepEditingBtn">Keep Editing</button>
+      <button type="button" class="btn-primary-full" id="confirmFinishBtn">Finish Workout</button>
+    </div>
+  </div>
+</div>
+
+<script src="preview-mock.js"></script>
+<script>
+(function () {
+  var KEY = 'PREVIEW_KEY';
+  var $ = function (id) { return document.getElementById(id); };
+  var QUEUE_KEY = 'gb_queue';
+  var THEME_KEY = 'gb_theme';
+
+  var SVG = {
+    sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    chev: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+    dumbbell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>',
+    clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/></svg>',
+    note: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+    gauge: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l3-3"/><path d="M4.6 17a9 9 0 1 1 14.8 0"/></svg>',
+    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    dots: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>'
+  };
+
+  var DAY_FULL = { 1:'Monday', 2:'Tuesday', 3:'Wednesday', 4:'Thursday', 5:'Friday', 6:'Saturday', 7:'Sunday' };
+  var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var RPE_VALUES = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
+  var REST_PRESETS = [
+    { label: 'OFF', sec: 0 }, { label: '60s', sec: 60 }, { label: '90s', sec: 90 },
+    { label: '2m', sec: 120 }, { label: '3m', sec: 180 }, { label: '5m', sec: 300 }
+  ];
+
+  var state = {
+    tab: 'workout',
+    init: null,
+    stats: null,
+    plan: null,
+    planDow: 1,
+    openFolders: {},
+    workout: null,        // { title, tabName, startedAt, exercises:[{ name, muscle, restSec, note, sets:[...] }] }
+    workoutVisible: false,
+    rpeTarget: null,      // { exIdx, setIdx, val }
+    restTargetEx: null,
+    restTimer: { left: 0, iv: null },
+    durIv: null,
+    calYear: 2026,
+    calMonth: 11          // 0-indexed (11 = Dec)
+  };
+
+  /* ---------- Theme ---------- */
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var icon = t === 'dark' ? SVG.sun : SVG.moon;
+    document.querySelectorAll('.theme-toggle').forEach(function (b) { b.innerHTML = icon; });
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  }
+  var savedTheme = 'light';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  document.querySelectorAll('.theme-toggle').forEach(function (b) {
+    b.onclick = function () {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    };
+  });
+
+  /* ---------- Utilities ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+  function genId() {
+    var s = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    return ('H' + s.replace(/[^A-Za-z0-9]/g, '')).slice(0, 16);
+  }
+  function fmtDur(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h > 0) return h + 'h ' + m + 'min ' + s + 's';
+    return m + 'm ' + s + 's';
+  }
+  function fmtRest(sec) {
+    if (!sec) return 'OFF';
+    if (sec < 60) return sec + 's';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return s ? (m + 'm ' + s + 's') : (m + 'min 0s');
+  }
+  function fmtNum(n) {
+    var v = Math.round(Number(n) || 0);
+    return v.toLocaleString('en-US');
+  }
+  function parseRestSec(raw) {
+    var s = String(raw || '').toLowerCase();
+    if (!s || /off|none/.test(s)) return 90;
+    var m = s.match(/(\d+)\s*min/);
+    if (m) return Number(m[1]) * 60;
+    var sc = s.match(/(\d+)/);
+    return sc ? Number(sc[1]) : 90;
+  }
+  function parsePlannedSets(raw) {
+    var m = String(raw || '').match(/(\d+)\s*(?:[-–]\s*(\d+))?/);
+    if (!m) return 3;
+    return Math.min(8, Math.max(1, Number(m[2] || m[1]) || 3));
+  }
+  function parsePlannedReps(raw) {
+    var m = String(raw || '').match(/(\d+)\s*(?:[-–]\s*(\d+))?/);
+    if (!m) return 12;
+    return Number(m[2] || m[1]) || 12;
+  }
+  function defaultWeightFor(exName, muscle, eq) {
+    var s = (String(exName) + ' ' + String(eq || '')).toLowerCase();
+    if (/bodyweight|plank|push-?up|pull-?up|chin-?up|crunch|leg raise|dip\b/.test(s)) return 0;
+    if (/barbell|squat|deadlift|bench press|leg press|row/.test(s)) return 20;
+    return 10;
+  }
+  function findMeta(exName) {
+    var list = (state.init && state.init.all) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].name === exName) return list[i];
+    }
+    return { name: exName, muscle: '', eq: '' };
+  }
+
+  /* ---------- Offline Queue (gb_queue) ---------- */
+  function readQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]') || []; } catch (e) { return []; }
+  }
+  function writeQueue(q) {
+    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+    updateSyncPill();
+  }
+  function updateSyncPill() {
+    var q = readQueue();
+    var pill = $('syncPill'), lbl = $('syncLabel');
+    if (!pill) return;
+    if (q.length) {
+      pill.classList.add('pending');
+      lbl.textContent = q.length + ' queued';
+    } else {
+      pill.classList.remove('pending');
+      lbl.textContent = 'Synced';
+    }
+  }
+  function flushQueue() {
+    var q = readQueue();
+    if (!q.length || !window.google || !google.script) return;
+    var item = q[0];
+    google.script.run.withSuccessHandler(function () {
+      var cur = readQueue();
+      cur.shift();
+      writeQueue(cur);
+      if (cur.length) flushQueue();
+      else toast('Offline sets synced');
+    }).withFailureHandler(function () {
+      updateSyncPill();
+    }).appLogSets(item);
+  }
+  $('syncPill').onclick = function () {
+    if (readQueue().length) { toast('Syncing queued sets...'); flushQueue(); }
+    else toast('All sets synced to Workout Log');
+  };
+  window.addEventListener('online', flushQueue);
+
+  /* ---------- Navigation ---------- */
+  function showTab(tab) {
+    state.tab = tab;
+    state.workoutVisible = false;
+    $('vLog').classList.remove('active');
+    $('bottomNavWrap').style.display = 'flex';
+    ['workout','stats','plan'].forEach(function (t) {
+      $('v' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      $('n' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+    });
+    updateMiniBar();
+    if (tab === 'stats') loadStats();
+    if (tab === 'plan') loadPlan();
+  }
+  document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.onclick = function () { showTab(btn.getAttribute('data-tab')); };
+  });
+
+  function showLogView() {
+    state.workoutVisible = true;
+    ['vWorkout','vStats','vPlan'].forEach(function (id) { $(id).classList.remove('active'); });
+    $('vLog').classList.add('active');
+    $('bottomNavWrap').style.display = 'none';
+    updateMiniBar();
+    renderLogWorkout();
+  }
+  function updateMiniBar() {
+    var bar = $('activeMiniBar');
+    if (state.workout && !state.workoutVisible) {
+      bar.classList.add('show');
+      var activeEx = state.workout.exercises[0];
+      for (var i = 0; i < state.workout.exercises.length; i++) {
+        var ex = state.workout.exercises[i];
+        if (ex.sets.some(function (s) { return !s.done; })) { activeEx = ex; break; }
+      }
+      $('miniExName').textContent = activeEx ? activeEx.name : state.workout.title;
+      $('miniDuration').textContent = fmtDur(Date.now() - state.workout.startedAt);
+    } else {
+      bar.classList.remove('show');
+    }
+  }
+
+  /* ---------- Routines Tab ---------- */
+  function buildRoutinesData() {
+    var init = state.init || {};
+    var plans = init.dayPlans || (state.plan && state.plan.days) || [];
+    var tabs = init.tabs || [];
+    var byDow = {};
+    plans.forEach(function (p) { byDow[p.dow] = p; });
+    if (!Object.keys(byDow).length && tabs.length) {
+      tabs.forEach(function (t) {
+        var split = t.name.replace(/^[A-Za-z]+\s+/, '');
+        byDow[t.dow] = {
+          dow: t.dow, day: DAY_FULL[t.dow] || t.short, tab: t.name, title: split || t.name,
+          exercises: (t.dow === init.dow ? (init.cards || []) : [])
+        };
+      });
+    }
+    var list = [];
+    for (var d = 1; d <= 6; d++) {
+      if (byDow[d]) list.push(byDow[d]);
+    }
+    return list;
+  }
+
+  function renderRoutines() {
+    var list = buildRoutinesData();
+    var init = state.init || {};
+    $('routinesCount').textContent = list.length + ' days';
+    if (!Object.keys(state.openFolders).length) {
+      var defDow = (init.dow >= 1 && init.dow <= 6) ? init.dow : 1;
+      state.openFolders[defDow] = true;
+    }
+    var html = '';
+    list.forEach(function (day) {
+      var isOpen = !!state.openFolders[day.dow];
+      var isToday = init.dow === day.dow;
+      var splitTitle = String(day.tab || day.title || day.day).replace(/^(Mon|Tue|Wed|Thu|Fri|Sat)\s+/i, '');
+      var exNames = (day.exercises || []).map(function (e) { return e.name; });
+      var preview = exNames.length ? exNames.join(', ') : 'Tap Start Routine to load exercises for this day.';
+      html += '<div class="folder' + (isOpen ? ' open' : '') + '" data-dow="' + day.dow + '">' +
+        '<button type="button" class="folder-head" data-toggle-dow="' + day.dow + '">' +
+          '<span class="folder-left">' +
+            '<span class="folder-chev">' + SVG.chev + '</span>' +
+            '<span>' + esc(day.day || DAY_FULL[day.dow]) + ' (1)</span>' +
+            (isToday ? '<span class="folder-today-tag">Today</span>' : '') +
+          '</span>' +
+          '<span>' + SVG.dots + '</span>' +
+        '</button>' +
+        '<div class="folder-body">' +
+          '<div class="routine-card">' +
+            '<div class="routine-title-row"><h3 class="routine-title">' + esc(splitTitle) + '</h3></div>' +
+            '<div class="routine-preview">' + esc(preview) + '</div>' +
+            '<button type="button" class="btn-primary-full" data-start-tab="' + esc(day.tab) + '" data-start-dow="' + day.dow + '">Start Routine</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    $('routinesList').innerHTML = html || '<div style="color:var(--mute);font-size:13px">Loading routines...</div>';
+
+    $('routinesList').querySelectorAll('[data-toggle-dow]').forEach(function (b) {
+      b.onclick = function () {
+        var d = Number(b.getAttribute('data-toggle-dow'));
+        state.openFolders[d] = !state.openFolders[d];
+        renderRoutines();
+      };
+    });
+    $('routinesList').querySelectorAll('[data-start-tab]').forEach(function (b) {
+      b.onclick = function () {
+        var tab = b.getAttribute('data-start-tab');
+        var dow = Number(b.getAttribute('data-start-dow'));
+        startRoutine(tab, dow);
+      };
+    });
+  }
+
+  /* ---------- Build Pre-Filled Editable Exercise Blocks ---------- */
+  function buildExerciseBlock(card) {
+    var init = state.init || {};
+    var lastMap = init.last || {};
+    var loggedToday = (init.logged || []).filter(function (l) { return l.exercise === card.name; });
+    var prev = lastMap[card.name];
+    var prevSets = (prev && Array.isArray(prev.sets)) ? prev.sets : [];
+    var meta = findMeta(card.name);
+    var count = Math.max(parsePlannedSets(card.plannedSets || card.sets), loggedToday.length, 3);
+    var defReps = parsePlannedReps(card.plannedReps || card.reps);
+    var defW = defaultWeightFor(card.name, meta.muscle, meta.eq);
+
+    var sets = [];
+    for (var i = 0; i < count; i++) {
+      var pSet = prevSets[i] || prevSets[prevSets.length - 1] || null;
+      var prevLabel = prevSets[i]
+        ? ((prevSets[i].weight === null || prevSets[i].weight === 0 ? 'BW' : prevSets[i].weight + 'kg') + ' × ' + prevSets[i].reps)
+        : '—';
+      var logged = loggedToday[i] || null;
+      var wVal = logged
+        ? (logged.weight === null ? '' : String(logged.weight))
+        : (pSet ? (pSet.weight === null ? '' : String(pSet.weight)) : (defW > 0 ? String(defW) : ''));
+      var rVal = logged
+        ? String(logged.reps)
+        : (pSet ? String(pSet.reps) : String(defReps));
+
+      sets.push({
+        weight: wVal,
+        reps: rVal,
+        prevLabel: prevLabel,
+        rpe: null,
+        done: !!logged,
+        entryId: logged ? logged.id : null,
+        saving: false
+      });
+    }
+    return {
+      name: card.name,
+      muscle: meta.muscle || '',
+      restSec: parseRestSec(card.rest),
+      note: '',
+      showNote: false,
+      sets: sets
+    };
+  }
+
+  function startSession(title, tabName, cards) {
+    state.workout = {
+      title: title,
+      tabName: tabName || '',
+      startedAt: Date.now(),
+      exercises: (cards || []).map(buildExerciseBlock)
+    };
+    clearInterval(state.durIv);
+    state.durIv = setInterval(updateDurationTick, 1000);
+    updateDurationTick();
+    showLogView();
+  }
+
+  function startRoutine(tabName, dow) {
+    var init = state.init || {};
+    var splitTitle = String(tabName || 'Workout').replace(/^(Mon|Tue|Wed|Thu|Fri|Sat)\s+/i, '');
+    if (tabName === init.tabName && init.cards && init.cards.length) {
+      startSession(splitTitle, tabName, init.cards);
+      return;
+    }
+    var plans = init.dayPlans || (state.plan && state.plan.days) || [];
+    for (var i = 0; i < plans.length; i++) {
+      if (plans[i].tab === tabName && plans[i].exercises && plans[i].exercises.length) {
+        var mapped = plans[i].exercises.map(function (e) {
+          return { name: e.name, plannedSets: e.sets, plannedReps: e.reps, rest: e.rest };
+        });
+        startSession(splitTitle, tabName, mapped);
+        return;
+      }
+    }
+    toast('Loading routine...');
+    google.script.run.withSuccessHandler(function (cards) {
+      startSession(splitTitle, tabName, cards || []);
+    }).withFailureHandler(function (err) {
+      toast('Could not load routine');
+    }).appDayCards(tabName, KEY);
+  }
+
+  $('startEmptyBtn').onclick = function () {
+    startSession('Empty Workout', '', []);
+    openAddExSheet();
+  };
+
+  /* ---------- Active Log Workout Rendering & Interactions ---------- */
+  function calcWorkoutTotals() {
+    var vol = 0, sets = 0;
+    if (!state.workout) return { vol: 0, sets: 0 };
+    state.workout.exercises.forEach(function (ex) {
+      ex.sets.forEach(function (s) {
+        if (s.done) {
+          sets += 1;
+          var w = parseFloat(s.weight) || 0;
+          var r = parseInt(s.reps, 10) || 0;
+          vol += w * r;
+        }
+      });
+    });
+    return { vol: Math.round(vol), sets: sets };
+  }
+
+  function updateMetricsStrip() {
+    var t = calcWorkoutTotals();
+    $('mVolume').textContent = fmtNum(t.vol) + ' kg';
+    $('mSets').textContent = String(t.sets);
+  }
+
+  function updateDurationTick() {
+    if (!state.workout) return;
+    var txt = fmtDur(Date.now() - state.workout.startedAt);
+    $('mDuration').textContent = txt;
+    $('miniDuration').textContent = txt;
+  }
+
+  function renderLogWorkout() {
+    if (!state.workout) return;
+    updateDurationTick();
+    updateMetricsStrip();
+    var html = '';
+    if (!state.workout.exercises.length) {
+      html = '<div style="padding:36px 20px;text-align:center;color:var(--mute);font-size:14px">' +
+        'No exercises yet. Tap <b>+ Add Exercise</b> below to start logging sets.' +
+      '</div>';
+    }
+    state.workout.exercises.forEach(function (ex, exIdx) {
+      html += '<div class="ex-block" data-ex="' + exIdx + '">' +
+        '<div class="ex-head">' +
+          '<div class="ex-head-left">' +
+            '<div class="ex-avatar">' + SVG.dumbbell + '</div>' +
+            '<div class="ex-title-wrap">' +
+              '<div class="ex-name">' + esc(ex.name) + '</div>' +
+              (ex.muscle ? '<div class="ex-sub">' + esc(ex.muscle) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="icon-circle" data-rem-ex="' + exIdx + '" aria-label="Remove exercise" title="Remove exercise">' +
+            SVG.dots +
+          '</button>' +
+        '</div>' +
+
+        '<div class="ex-pills">' +
+          '<button type="button" class="ex-pill' + (ex.restSec ? ' active-rest' : '') + '" data-rest-ex="' + exIdx + '">' +
+            SVG.clock + '<span>Rest: ' + esc(fmtRest(ex.restSec)) + '</span>' +
+          '</button>' +
+          '<button type="button" class="ex-pill" data-note-ex="' + exIdx + '">' +
+            SVG.note + '<span>Note</span>' +
+          '</button>' +
+        '</div>' +
+
+        '<div class="ex-note-row">' +
+          SVG.note +
+          '<input class="ex-note-input" id="note_' + exIdx + '" data-note-inp="' + exIdx + '" placeholder="Add a session note" value="' + esc(ex.note) + '">' +
+        '</div>' +
+
+        '<div class="set-grid-head">' +
+          '<div>SET</div><div class="col-prev">PREVIOUS</div><div>KG</div><div>REPS</div><div>RPE</div><div>' + SVG.check + '</div>' +
+        '</div>';
+
+      ex.sets.forEach(function (s, setIdx) {
+        var rpeHtml = s.rpe ? esc(s.rpe) : SVG.gauge;
+        html += '<div class="set-row' + (s.done ? ' done' : '') + '" data-row="' + exIdx + '-' + setIdx + '">' +
+          '<div class="set-badge">' + (setIdx + 1) + '</div>' +
+          '<div class="set-prev">' + esc(s.prevLabel) + '</div>' +
+          '<input class="set-inp" type="text" inputmode="decimal" placeholder="BW" value="' + esc(s.weight) + '" data-w="' + exIdx + '-' + setIdx + '">' +
+          '<input class="set-inp" type="text" inputmode="numeric" placeholder="0" value="' + esc(s.reps) + '" data-r="' + exIdx + '-' + setIdx + '">' +
+          '<button type="button" class="rpe-btn' + (s.rpe ? ' has-val' : '') + '" data-rpe="' + exIdx + '-' + setIdx + '" aria-label="Select RPE">' + rpeHtml + '</button>' +
+          '<button type="button" class="chk-btn' + (s.saving ? ' saving' : '') + '" data-chk="' + exIdx + '-' + setIdx + '" aria-label="Complete set">' + SVG.check + '</button>' +
+        '</div>';
+      });
+
+      html += '<button type="button" class="add-set-btn" data-add-set="' + exIdx + '">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' +
+          'Add Set' +
+        '</button>' +
+      '</div>';
+    });
+
+    $('logExercises').innerHTML = html;
+    bindLogHandlers();
+  }
+
+  function bindLogHandlers() {
+    var root = $('logExercises');
+    root.querySelectorAll('[data-w]').forEach(function (inp) {
+      inp.oninput = function () {
+        var p = inp.getAttribute('data-w').split('-');
+        state.workout.exercises[+p[0]].sets[+p[1]].weight = inp.value;
+        updateMetricsStrip();
+      };
+    });
+    root.querySelectorAll('[data-r]').forEach(function (inp) {
+      inp.oninput = function () {
+        var p = inp.getAttribute('data-r').split('-');
+        state.workout.exercises[+p[0]].sets[+p[1]].reps = inp.value;
+        updateMetricsStrip();
+      };
+    });
+    root.querySelectorAll('[data-note-inp]').forEach(function (inp) {
+      inp.oninput = function () {
+        state.workout.exercises[+inp.getAttribute('data-note-inp')].note = inp.value;
+      };
+    });
+    root.querySelectorAll('[data-note-ex]').forEach(function (b) {
+      b.onclick = function () {
+        var inp = $('note_' + b.getAttribute('data-note-ex'));
+        if (inp) inp.focus();
+      };
+    });
+    root.querySelectorAll('[data-rest-ex]').forEach(function (b) {
+      b.onclick = function () { openRestSheet(+b.getAttribute('data-rest-ex')); };
+    });
+    root.querySelectorAll('[data-rpe]').forEach(function (b) {
+      b.onclick = function () {
+        var p = b.getAttribute('data-rpe').split('-');
+        openRpeSheet(+p[0], +p[1]);
+      };
+    });
+    root.querySelectorAll('[data-chk]').forEach(function (b) {
+      b.onclick = function () {
+        var p = b.getAttribute('data-chk').split('-');
+        toggleSetDone(+p[0], +p[1]);
+      };
+    });
+    root.querySelectorAll('[data-add-set]').forEach(function (b) {
+      b.onclick = function () {
+        var ex = state.workout.exercises[+b.getAttribute('data-add-set')];
+        var last = ex.sets[ex.sets.length - 1] || { weight: '10', reps: '12' };
+        ex.sets.push({
+          weight: last.weight, reps: last.reps, prevLabel: '—',
+          rpe: null, done: false, entryId: null, saving: false
+        });
+        renderLogWorkout();
+      };
+    });
+    root.querySelectorAll('[data-rem-ex]').forEach(function (b) {
+      b.onclick = function () {
+        var idx = +b.getAttribute('data-rem-ex');
+        var ex = state.workout.exercises[idx];
+        if (ex && confirm('Remove ' + ex.name + ' from this session?')) {
+          state.workout.exercises.splice(idx, 1);
+          renderLogWorkout();
+        }
+      };
+    });
+  }
+
+  /* ---------- 1-Tap Checkmark Set Logging & Undo ---------- */
+  function toggleSetDone(exIdx, setIdx) {
+    var ex = state.workout.exercises[exIdx];
+    var s = ex.sets[setIdx];
+    if (s.saving) return;
+
+    if (!s.done) {
+      var reps = parseInt(String(s.reps || '').trim(), 10);
+      if (!(reps >= 1 && reps <= 500)) { toast('Enter reps (1–500) first'); return; }
+      var wRaw = String(s.weight || '').trim();
+      var w = wRaw === '' ? null : parseFloat(wRaw);
+      if (w !== null && (isNaN(w) || w < 0 || w > 1000)) { toast('Weight must be 0–1000 kg'); return; }
+
+      s.done = true;
+      s.saving = true;
+      renderLogWorkout();
+      if (ex.restSec > 0) startRestCountdown(ex.restSec);
+
+      var payload = {
+        key: KEY,
+        clientId: genId(),
+        exercise: ex.name,
+        iso: (state.init && state.init.iso) || undefined,
+        sets: [{ weight: w, reps: reps }],
+        rpe: s.rpe || null,
+        notes: ex.note || ''
+      };
+
+      google.script.run.withSuccessHandler(function (res) {
+        s.saving = false;
+        s.entryId = (res && res.ids && res.ids[0]) ? res.ids[0] : null;
+        renderLogWorkout();
+      }).withFailureHandler(function () {
+        s.saving = false;
+        var q = readQueue();
+        q.push(payload);
+        writeQueue(q);
+        toast('Saved offline — will sync automatically');
+        renderLogWorkout();
+      }).appLogSets(payload);
+    } else {
+      var idToUndo = s.entryId;
+      s.done = false;
+      s.entryId = null;
+      renderLogWorkout();
+      if (idToUndo) {
+        google.script.run.withSuccessHandler(function () {
+          toast('Set removed from Workout Log');
+        }).withFailureHandler(function () {
+          toast('Could not undo on sheet');
+        }).appUndoSet([idToUndo], KEY);
+      }
+    }
+  }
+
+  /* ---------- Rest Countdown Timer ---------- */
+  function startRestCountdown(sec) {
+    clearInterval(state.restTimer.iv);
+    state.restTimer.left = sec;
+    updateRestToast();
+    $('restToast').classList.add('show');
+    state.restTimer.iv = setInterval(function () {
+      state.restTimer.left -= 1;
+      if (state.restTimer.left <= 0) {
+        stopRestCountdown();
+        toast('Rest done — next set!');
+      } else {
+        updateRestToast();
+      }
+    }, 1000);
+  }
+  function updateRestToast() {
+    var s = Math.max(0, state.restTimer.left);
+    var m = Math.floor(s / 60), r = s % 60;
+    $('restCountdown').textContent = m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  function stopRestCountdown() {
+    clearInterval(state.restTimer.iv);
+    state.restTimer.left = 0;
+    $('restToast').classList.remove('show');
+  }
+  $('restMinus').onclick = function () { state.restTimer.left = Math.max(5, state.restTimer.left - 15); updateRestToast(); };
+  $('restPlus').onclick = function () { state.restTimer.left += 15; updateRestToast(); };
+  $('restSkip').onclick = stopRestCountdown;
+  $('topRestBtn').onclick = function () { startRestCountdown(90); };
+
+  /* ---------- Select RPE Bottom Sheet (Screenshot 2) ---------- */
+  function openRpeSheet(exIdx, setIdx) {
+    var s = state.workout.exercises[exIdx].sets[setIdx];
+    state.rpeTarget = { exIdx: exIdx, setIdx: setIdx, val: s.rpe || null };
+    $('rpeHelpBox').classList.remove('show');
+    renderRpeSheet();
+    $('rpeBackdrop').classList.add('open');
+  }
+  function renderRpeSheet() {
+    var v = state.rpeTarget ? state.rpeTarget.val : null;
+    var big = $('rpeBigVal');
+    big.textContent = v ? String(v) : '0';
+    big.classList.toggle('picked', !!v);
+    var html = '';
+    RPE_VALUES.forEach(function (val) {
+      html += '<button type="button" class="rpe-opt' + (v === val ? ' active' : '') + '" data-rpe-pick="' + val + '">' + val + '</button>';
+    });
+    $('rpeBar').innerHTML = html;
+    $('rpeBar').querySelectorAll('[data-rpe-pick]').forEach(function (b) {
+      b.onclick = function () {
+        state.rpeTarget.val = parseFloat(b.getAttribute('data-rpe-pick'));
+        renderRpeSheet();
+      };
+    });
+  }
+  $('rpeHelpBtn').onclick = function () { $('rpeHelpBox').classList.toggle('show'); };
+  $('rpeClearBtn').onclick = function () {
+    if (state.rpeTarget) {
+      state.workout.exercises[state.rpeTarget.exIdx].sets[state.rpeTarget.setIdx].rpe = null;
+      renderLogWorkout();
+    }
+    $('rpeBackdrop').classList.remove('open');
+  };
+  $('rpeConfirmBtn').onclick = function () {
+    if (state.rpeTarget) {
+      state.workout.exercises[state.rpeTarget.exIdx].sets[state.rpeTarget.setIdx].rpe = state.rpeTarget.val;
+      renderLogWorkout();
+    }
+    $('rpeBackdrop').classList.remove('open');
+  };
+  $('rpeBackdrop').onclick = function (e) { if (e.target === $('rpeBackdrop')) $('rpeBackdrop').classList.remove('open'); };
+
+  /* ---------- Rest Picker Sheet ---------- */
+  function openRestSheet(exIdx) {
+    state.restTargetEx = exIdx;
+    var cur = state.workout.exercises[exIdx].restSec;
+    var html = '';
+    REST_PRESETS.forEach(function (p) {
+      html += '<button type="button" class="rest-opt' + (cur === p.sec ? ' active' : '') + '" data-rest-sec="' + p.sec + '">' + p.label + '</button>';
+    });
+    $('restOptions').innerHTML = html;
+    $('restOptions').querySelectorAll('[data-rest-sec]').forEach(function (b) {
+      b.onclick = function () {
+        state.workout.exercises[state.restTargetEx].restSec = +b.getAttribute('data-rest-sec');
+        $('restBackdrop').classList.remove('open');
+        renderLogWorkout();
+      };
+    });
+    $('restBackdrop').classList.add('open');
+  }
+  $('restCloseBtn').onclick = function () { $('restBackdrop').classList.remove('open'); };
+  $('restBackdrop').onclick = function (e) { if (e.target === $('restBackdrop')) $('restBackdrop').classList.remove('open'); };
+
+  /* ---------- Add Exercise Sheet ---------- */
+  function openAddExSheet() {
+    $('exSearchInput').value = '';
+    renderExPicker('');
+    $('addExBackdrop').classList.add('open');
+  }
+  function renderExPicker(q) {
+    var all = (state.init && state.init.all) || [];
+    var term = String(q || '').trim().toLowerCase();
+    var filtered = all.filter(function (e) {
+      return !term || e.name.toLowerCase().indexOf(term) !== -1 || String(e.muscle || '').toLowerCase().indexOf(term) !== -1;
+    }).slice(0, 40);
+
+    var html = '';
+    if (term && !filtered.some(function (e) { return e.name.toLowerCase() === term; })) {
+      html += '<button type="button" class="picker-item" data-pick-ex="' + esc(q.trim()) + '"><b>+ Add "' + esc(q.trim()) + '"</b><span>Custom</span></button>';
+    }
+    filtered.forEach(function (e) {
+      html += '<button type="button" class="picker-item" data-pick-ex="' + esc(e.name) + '"><b>' + esc(e.name) + '</b><span>' + esc(e.muscle || '') + '</span></button>';
+    });
+    $('exPickerList').innerHTML = html || '<div style="color:var(--mute);padding:12px">No matching exercises</div>';
+    $('exPickerList').querySelectorAll('[data-pick-ex]').forEach(function (b) {
+      b.onclick = function () {
+        var name = b.getAttribute('data-pick-ex');
+        state.workout.exercises.push(buildExerciseBlock({ name: name, plannedSets: '3', plannedReps: '10-12', rest: '90s' }));
+        $('addExBackdrop').classList.remove('open');
+        renderLogWorkout();
+      };
+    });
+  }
+  $('exSearchInput').oninput = function () { renderExPicker($('exSearchInput').value); };
+  $('addExerciseBtn').onclick = openAddExSheet;
+  $('addExCloseBtn').onclick = function () { $('addExBackdrop').classList.remove('open'); };
+  $('addExBackdrop').onclick = function (e) { if (e.target === $('addExBackdrop')) $('addExBackdrop').classList.remove('open'); };
+
+  /* ---------- Minimize / Expand / Discard / Finish ---------- */
+  $('minWorkoutBtn').onclick = function () { showTab(state.tab); };
+  $('expandWorkoutBtn').onclick = showLogView;
+  $('miniBarCenter').onclick = showLogView;
+  $('discardWorkoutBtn').onclick = function () {
+    if (confirm('Discard active workout session? (Any checked sets already saved stay in Workout Log.)')) {
+      stopRestCountdown();
+      clearInterval(state.durIv);
+      state.workout = null;
+      updateMiniBar();
+    }
+  };
+  $('finishBtn').onclick = function () {
+    var t = calcWorkoutTotals();
+    var dur = fmtDur(Date.now() - state.workout.startedAt);
+    $('finishGrid').innerHTML =
+      '<div class="sum-box"><div class="k">Duration</div><div class="v">' + esc(dur) + '</div></div>' +
+      '<div class="sum-box"><div class="k">Sets</div><div class="v">' + t.sets + '</div></div>' +
+      '<div class="sum-box"><div class="k">Volume</div><div class="v">' + fmtNum(t.vol) + ' kg</div></div>';
+    var qLen = readQueue().length;
+    $('finishSub').textContent = qLen ? (qLen + ' set(s) queued offline — will sync when online.') : 'All checked sets are synced to Workout Log.';
+    $('finishBackdrop').classList.add('open');
+  };
+  $('finishCloseBtn').onclick = function () { $('finishBackdrop').classList.remove('open'); };
+  $('keepEditingBtn').onclick = function () { $('finishBackdrop').classList.remove('open'); };
+  $('confirmFinishBtn').onclick = function () {
+    $('finishBackdrop').classList.remove('open');
+    stopRestCountdown();
+    clearInterval(state.durIv);
+    state.workout = null;
+    state.stats = null; // refresh stats on next visit
+    toast('Workout finished!');
+    showTab('stats');
+  };
+
+  /* ---------- Stats Tab (Screenshots 4 & 5) ---------- */
+  function loadStats() {
+    if (state.stats) { renderStats(); return; }
+    google.script.run.withSuccessHandler(function (st) {
+      state.stats = st;
+      var iso = (st && st.radar && st.radar.todayIso) || (state.init && state.init.iso) || '2026-12-22';
+      var p = iso.split('-');
+      state.calYear = +p[0];
+      state.calMonth = +p[1] - 1;
+      renderStats();
+    }).withFailureHandler(function () {
+      toast('Could not load stats');
+    }).appStats(KEY);
+  }
+
+  function renderStats() {
+    var st = state.stats;
+    if (!st) return;
+    var hv = st.radar || buildFallbackModern(st);
+    renderWeekStrip(hv);
+    var range = $('statsRange').value || 'd30';
+    var win = (hv.radar && hv.radar[range]) || hv.radar.d30;
+    renderRadar(hv.axes || ['Back','Chest','Core','Shoulders','Arms','Legs'], win.cur, win.prev);
+    renderKpis(win);
+    renderCalendar(hv);
+  }
+
+  function buildFallbackModern(st) {
+    var days = {};
+    (st.recent || []).forEach(function (r) { days[r.iso] = { sets: r.sets, volume: r.volume }; });
+    var cur = { Back:0, Chest:0, Core:0, Shoulders:0, Arms:0, Legs:0 };
+    ((st.charts && st.charts.split) || []).forEach(function (s) {
+      var m = s.m;
+      if (/Back|Lat/i.test(m)) cur.Back += s.sets;
+      else if (/Chest/i.test(m)) cur.Chest += s.sets;
+      else if (/Shoulder/i.test(m)) cur.Shoulders += s.sets;
+      else if (/Bicep|Tricep|Arm/i.test(m)) cur.Arms += s.sets;
+      else if (/Leg|Quad|Ham|Glute|Cal/i.test(m)) cur.Legs += s.sets;
+      else cur.Core += s.sets;
+    });
+    var empty = { Back:0, Chest:0, Core:0, Shoulders:0, Arms:0, Legs:0 };
+    var w = { cur: cur, prev: empty, workouts: st.monthWorkouts || 0, prevWorkouts: 0, sets: st.weekSets || 0, prevSets: 0, volume: st.monthVolume || 0, prevVolume: 0, avgVol: st.monthWorkouts ? Math.round(st.monthVolume / st.monthWorkouts) : 0, prevAvgVol: 0 };
+    return { todayIso: (state.init && state.init.iso) || '2026-12-22', axes: ['Back','Chest','Core','Shoulders','Arms','Legs'], days: days, radar: { d7: w, d30: w, all: w } };
+  }
+
+  function renderWeekStrip(hv) {
+    var todayIso = hv.todayIso || '2026-12-22';
+    var d = new Date(todayIso + 'T12:00:00Z');
+    var dow = (d.getUTCDay() + 6) % 7; // Mon=0
+    var mon = new Date(d.getTime() - dow * 86400000);
+    var labels = ['M','T','W','T','F','S','S'];
+    var html = '';
+    for (var i = 0; i < 7; i++) {
+      var cur = new Date(mon.getTime() + i * 86400000);
+      var iso = cur.toISOString().slice(0, 10);
+      var trained = !!(hv.days && hv.days[iso]);
+      var isToday = iso === todayIso;
+      html += '<div class="wk-day' + (trained ? ' trained' : '') + (isToday ? ' today' : '') + '">' +
+        '<span class="wk-lbl">' + labels[i] + '</span>' +
+        '<span class="wk-num">' + cur.getUTCDate() + '</span>' +
+        '<span class="wk-dot"></span>' +
+      '</div>';
+    }
+    $('weekStrip').innerHTML = html;
+  }
+
+  function renderRadar(axes, cur, prev) {
+    var W = 310, H = 250, cx = 155, cy = 126, R = 84;
+    var maxVal = 1;
+    axes.forEach(function (a) {
+      maxVal = Math.max(maxVal, Number(cur[a] || 0), Number(prev[a] || 0));
+    });
+    // Angles matching Screenshot 4: Back (top-left -120°), Chest (top-right -60°), Core (right 0°), Shoulders (bottom-right 60°), Arms (bottom-left 120°), Legs (left 180°)
+    var angles = [-120, -60, 0, 60, 120, 180].map(function (deg) { return deg * Math.PI / 180; });
+
+    function pt(angle, frac) {
+      return [cx + Math.cos(angle) * R * frac, cy + Math.sin(angle) * R * frac];
+    }
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="max-width:310px;display:block">';
+    // 5 concentric hexagon rings
+    for (var ring = 1; ring <= 5; ring++) {
+      var frac = ring / 5;
+      var pts = angles.map(function (a) { var p = pt(a, frac); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+      svg += '<polygon points="' + pts + '" fill="none" stroke="var(--radar-grid)" stroke-width="1.1"/>';
+    }
+    // Spokes
+    angles.forEach(function (a) {
+      var p = pt(a, 1);
+      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="var(--radar-grid)" stroke-width="1"/>';
+    });
+
+    // Previous polygon
+    var prevSum = axes.reduce(function (acc, a) { return acc + (prev[a] || 0); }, 0);
+    if (prevSum > 0) {
+      var prevPts = axes.map(function (a, i) {
+        var f = Math.max(0.08, (prev[a] || 0) / maxVal);
+        var p = pt(angles[i], f);
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' ');
+      svg += '<polygon points="' + prevPts + '" fill="var(--radar-prev)" stroke="var(--radar-prev-stroke)" stroke-width="1.8"/>';
+    }
+
+    // Current polygon
+    var curSum = axes.reduce(function (acc, a) { return acc + (cur[a] || 0); }, 0);
+    if (curSum > 0) {
+      var curPts = axes.map(function (a, i) {
+        var f = Math.max(0.08, (cur[a] || 0) / maxVal);
+        var p = pt(angles[i], f);
+        return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+      }).join(' ');
+      svg += '<polygon points="' + curPts + '" fill="var(--radar-cur)" stroke="var(--radar-cur-stroke)" stroke-width="2.2"/>';
+      axes.forEach(function (a, i) {
+        var f = Math.max(0.08, (cur[a] || 0) / maxVal);
+        var p = pt(angles[i], f);
+        svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="var(--radar-cur-stroke)"/>';
+      });
+    }
+
+    // Labels
+    var labelPos = [
+      { dx: -6, dy: -12, anchor: 'middle' }, // Back
+      { dx: 6,  dy: -12, anchor: 'middle' }, // Chest
+      { dx: 12, dy: 4,   anchor: 'start'  }, // Core
+      { dx: 8,  dy: 18,  anchor: 'middle' }, // Shoulders
+      { dx: -8, dy: 18,  anchor: 'middle' }, // Arms
+      { dx: -12,dy: 4,   anchor: 'end'    }  // Legs
+    ];
+    axes.forEach(function (a, i) {
+      var p = pt(angles[i], 1);
+      var lp = labelPos[i];
+      svg += '<text x="' + (p[0] + lp.dx).toFixed(1) + '" y="' + (p[1] + lp.dy).toFixed(1) + '" text-anchor="' + lp.anchor + '" font-size="11.5" font-weight="700" fill="var(--mute)">' + esc(a) + '</text>';
+    });
+    svg += '</svg>';
+    $('radarBox').innerHTML = svg;
+  }
+
+  function renderKpis(w) {
+    $('kpiGrid').innerHTML =
+      '<div class="kpi-card"><div class="kpi-lbl">Workouts</div><div class="kpi-val">' + w.workouts + '</div><div class="kpi-prev">→ ' + w.prevWorkouts + '</div></div>' +
+      '<div class="kpi-card"><div class="kpi-lbl">Sets</div><div class="kpi-val">' + w.sets + '</div><div class="kpi-prev">→ ' + w.prevSets + '</div></div>' +
+      '<div class="kpi-card"><div class="kpi-lbl">Volume</div><div class="kpi-val">' + fmtNum(w.volume) + ' kg</div><div class="kpi-prev">→ ' + fmtNum(w.prevVolume) + ' kg</div></div>' +
+      '<div class="kpi-card"><div class="kpi-lbl">Avg / Session</div><div class="kpi-val">' + fmtNum(w.avgVol) + ' kg</div><div class="kpi-prev">→ ' + fmtNum(w.prevAvgVol) + ' kg</div></div>';
+  }
+
+  function renderCalendar(hv) {
+    var y = state.calYear, m = state.calMonth;
+    $('calMonthTitle').textContent = MONTH_NAMES[m] + ' ' + y;
+    var first = new Date(Date.UTC(y, m, 1));
+    var startDow = (first.getUTCDay() + 6) % 7; // Mon=0
+    var daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    var todayIso = hv.todayIso || '';
+    var dows = ['M','T','W','T','F','S','S'];
+    var html = dows.map(function (d) { return '<div class="cal-dow">' + d + '</div>'; }).join('');
+    for (var i = 0; i < startDow; i++) html += '<div class="cal-cell empty"></div>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      var trained = !!(hv.days && hv.days[iso]);
+      var isToday = iso === todayIso;
+      html += '<div class="cal-cell' + (trained ? ' trained' : '') + (isToday ? ' today' : '') + '">' + day + '</div>';
+    }
+    $('calGrid').innerHTML = html;
+  }
+
+  $('statsRange').onchange = renderStats;
+  $('calPrev').onclick = function () {
+    state.calMonth -= 1;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+    renderStats();
+  };
+  $('calNext').onclick = function () {
+    state.calMonth += 1;
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+    renderStats();
+  };
+
+  /* ---------- Plan Tab ---------- */
+  function loadPlan() {
+    if (state.plan) { renderPlan(); return; }
+    if (state.init && state.init.dayPlans && state.init.dayPlans.length) {
+      state.plan = { days: state.init.dayPlans, todayDow: state.init.dow };
+      state.planDow = (state.init.dow >= 1 && state.init.dow <= 6) ? state.init.dow : 1;
+      renderPlan();
+      return;
+    }
+    google.script.run.withSuccessHandler(function (p) {
+      state.plan = p;
+      state.planDow = (p.todayDow >= 1 && p.todayDow <= 6) ? p.todayDow : 1;
+      renderPlan();
+    }).withFailureHandler(function () {
+      toast('Could not load plan');
+    }).appPlan(KEY);
+  }
+
+  function renderPlan() {
+    var days = (state.plan && state.plan.days) || [];
+    if (!days.length) { $('planList').innerHTML = '<div style="color:var(--mute)">No plan tabs found.</div>'; return; }
+    var chipsHtml = '';
+    days.forEach(function (d) {
+      chipsHtml += '<button type="button" class="day-chip' + (d.dow === state.planDow ? ' active' : '') + '" data-pdow="' + d.dow + '">' + esc(d.short || d.day) + '</button>';
+    });
+    $('planChips').innerHTML = chipsHtml;
+    $('planChips').querySelectorAll('[data-pdow]').forEach(function (b) {
+      b.onclick = function () { state.planDow = +b.getAttribute('data-pdow'); renderPlan(); };
+    });
+
+    var day = days.filter(function (d) { return d.dow === state.planDow; })[0] || days[0];
+    var html = '<div style="font-size:16px;font-weight:700;margin-bottom:10px">' + esc(day.title || day.tab) + '</div>';
+    (day.exercises || []).forEach(function (e) {
+      html += '<div class="plan-item">' +
+        '<div class="plan-item-top">' +
+          '<div class="plan-ex-name">' + esc(e.name) + '</div>' +
+          '<div class="plan-badge">' + esc((e.sets || 3) + ' × ' + (e.reps || '10-12')) + (e.rest ? ' · ' + esc(e.rest) : '') + '</div>' +
+        '</div>' +
+        (e.cue ? '<div class="plan-cue">' + esc(e.cue) + '</div>' : '') +
+        ((e.link || e.alt) ? '<div class="plan-links">' +
+          (e.link ? '<a class="plan-link" href="' + esc(e.link) + '" target="_blank" rel="noopener">' + esc(e.linkLabel || 'Form Video') + ' ↗</a>' : '') +
+          (e.alt ? '<a class="plan-link" href="' + esc(e.alt) + '" target="_blank" rel="noopener">' + esc(e.altLabel || 'Alt Guide') + ' ↗</a>' : '') +
+        '</div>' : '') +
+      '</div>';
+    });
+    $('planList').innerHTML = html;
+  }
+
+  /* ---------- Boot ---------- */
+  updateSyncPill();
+  google.script.run.withSuccessHandler(function (d) {
+    state.init = d;
+    renderRoutines();
+    flushQueue();
+  }).withFailureHandler(function () {
+    toast('Could not connect to Google Sheet');
+  }).appInit(KEY);
+
+  // Expose tiny test hook for local preview screenshots
+  window.__gymV9 = {
+    showTab: showTab,
+    startRoutine: startRoutine,
+    openRpeSheet: openRpeSheet,
+    applyTheme: applyTheme,
+    toggleSetDone: toggleSetDone,
+    showLogView: showLogView,
+    state: state
+  };
+})();
+</script>
+</body>
+</html>
